@@ -20,14 +20,16 @@ fn count(data: &[u8]) -> Counts {
 }
 
 fn usage() -> &'static str {
-    "usage: tally [--json] [--lines] [--version] [--help] [FILE...]\n\
+    "usage: tally [--json] [--lines] [--bytes] [--version] [--help] [FILE...]\n\
      Reads stdin when no FILE is given. Prints lines, words and bytes.\n\
-     --lines prints only the line count of each input."
+     --lines prints only the line count of each input.\n\
+     --bytes prints only the byte count of each input."
 }
 
 fn main() -> ExitCode {
     let mut json = false;
     let mut only_lines = false;
+    let mut only_bytes = false;
     let mut files: Vec<String> = Vec::new();
     for arg in std::env::args().skip(1) {
         match arg.as_str() {
@@ -41,6 +43,7 @@ fn main() -> ExitCode {
             }
             "--json" => json = true,
             "--lines" => only_lines = true,
+            "--bytes" => only_bytes = true,
             a if a.starts_with("--") => {
                 eprintln!("tally: unknown option {a}");
                 return ExitCode::from(2);
@@ -76,6 +79,12 @@ fn main() -> ExitCode {
                 println!("{{\"lines\":{}}}", c.lines);
             } else {
                 println!("{}", c.lines);
+            }
+        } else if only_bytes {
+            if json {
+                println!("{{\"bytes\":{}}}", c.bytes);
+            } else {
+                println!("{}", c.bytes);
             }
         } else if json {
             println!(
